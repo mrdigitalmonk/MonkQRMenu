@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MONK QR MENU — Scan • Order • Enjoy</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
+  body{background:linear-gradient(160deg,#0b0614,#1a0b2e 55%,#0b0614);color:#fff;min-height:100vh;padding-bottom:120px}
+  header{text-align:center;padding:34px 16px 10px}
+  header h1{font-size:2rem;letter-spacing:2px;background:linear-gradient(90deg,#c084fc,#f472b6,#fbbf24);-webkit-background-clip:text;background-clip:text;color:transparent}
+  header p{color:#d8c9f5;margin-top:6px}
+  .table-badge{display:inline-block;margin-top:12px;padding:6px 18px;border:1px solid #a855f7;border-radius:999px;color:#e9d5ff;background:rgba(168,85,247,.12)}
+  .tabs{display:flex;gap:10px;overflow-x:auto;padding:20px 16px 6px;justify-content:flex-start}
+  .tab{flex:0 0 auto;padding:10px 22px;border-radius:999px;border:1px solid #7c3aed;background:rgba(124,58,237,.12);color:#e9d5ff;cursor:pointer;font-weight:600;transition:.25s}
+  .tab.active{background:linear-gradient(90deg,#7c3aed,#db2777);color:#fff;box-shadow:0 6px 24px rgba(219,39,119,.45)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;padding:18px 16px;max-width:900px;margin:0 auto}
+  .card{background:rgba(255,255,255,.06);border:1px solid rgba(192,132,252,.35);border-radius:18px;padding:18px;backdrop-filter:blur(8px)}
+  .card h3{font-size:1.05rem;margin-bottom:4px}
+  .card .cat{color:#c4b5fd;font-size:.8rem;text-transform:uppercase;letter-spacing:1px}
+  .card .row{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+  .price{font-size:1.2rem;font-weight:800;color:#fbbf24}
+  .qty{display:flex;align-items:center;gap:10px}
+  .qty button{width:34px;height:34px;border-radius:50%;border:none;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;font-size:1.1rem;cursor:pointer}
+  .qty span{min-width:20px;text-align:center;font-weight:700}
+  .soldout{opacity:.45}
+  .soldout .tag{color:#f87171;font-weight:700;font-size:.8rem}
+  .cartbar{position:fixed;left:12px;right:12px;bottom:14px;max-width:760px;margin:0 auto;background:linear-gradient(90deg,#7c3aed,#db2777);border-radius:18px;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 14px 40px rgba(0,0,0,.55)}
+  .cartbar button{background:#fff;color:#7c3aed;border:none;padding:12px 26px;border-radius:999px;font-weight:800;cursor:pointer}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+  .modal.open{display:flex}
+  .sheet{background:#1c1033;border:1px solid #a855f7;border-radius:20px;padding:26px;max-width:420px;width:100%}
+  .sheet h2{margin-bottom:14px}
+  .sheet input{width:100%;padding:13px;border-radius:12px;border:1px solid #7c3aed;background:#120826;color:#fff;margin:10px 0;font-size:1rem}
+  .sheet .go{width:100%;padding:14px;border:none;border-radius:12px;background:linear-gradient(90deg,#7c3aed,#db2777);color:#fff;font-weight:800;cursor:pointer}
+  .sheet .cancel{width:100%;padding:10px;border:none;background:none;color:#c4b5fd;cursor:pointer}
+  .summary{color:#e9d5ff;line-height:1.7;margin-bottom:8px}
+  footer{text-align:center;color:#a78bca;padding:26px 16px;font-size:.85rem}
+  .toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);background:#16a34a;color:#fff;padding:12px 24px;border-radius:999px;font-weight:700;display:none;z-index:20}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="name">MONK QR MENU</h1>
+  <p id="tagline">Scan • Order • Enjoy</p>
+  <div class="table-badge" id="tableBadge">Table</div>
+</header>
+
+<nav class="tabs" id="tabs"></nav>
+<main class="grid" id="grid"></main>
+
+<div class="cartbar">
+  <div><strong id="cartCount">0 items</strong><br><span id="cartTotal">₹0</span></div>
+  <button id="orderBtn">Place Order →</button>
+</div>
+
+<div class="modal" id="modal">
+  <div class="sheet">
+    <h2>Confirm Order 🍽️</h2>
+    <div class="summary" id="summary"></div>
+    <input id="phone" type="tel" placeholder="Your phone number" maxlength="15">
+    <button class="go" id="confirmBtn">Send Order to Counter</button>
+    <button class="cancel" id="cancelBtn">Cancel</button>
+  </div>
+</div>
+
+<div class="toast" id="toast">Order sent to counter ✅</div>
+<footer>MONK QR MENU • By RiTik Jha • Digital Monk</footer>
+
+<script src="config.js"></script>
+<script>
+const params = new URLSearchParams(location.search);
+const table = params.get('table') || '1';
+let menu = [], cart = {}, activeCat = 'All';
+
+document.getElementById('name').textContent = CONFIG.RESTAURANT_NAME;
+document.getElementById('tagline').textContent = CONFIG.TAGLINE;
+document.getElementById('tableBadge').textContent = '🪑 Table ' + table;
+
+async function loadMenu() {
+  if (CONFIG.GOOGLE_SCRIPT_URL) {
+    try {
+      const r = await fetch(CONFIG.GOOGLE_SCRIPT_URL);
+      const d = await r.json();
+      menu = d.menu || CONFIG.DEMO_MENU;
+    } catch (e) { menu = CONFIG.DEMO_MENU; }
+  } else menu = CONFIG.DEMO_MENU;
+  renderTabs(); renderMenu();
+}
+
+function renderTabs() {
+  const cats = ['All', ...new Set(menu.map(m => m.category))];
+  document.getElementById('tabs').innerHTML = cats.map(c =>
+    `<button class="tab ${c === activeCat ? 'active' : ''}" onclick="setCat('${c}')">${c}</button>`).join('');
+}
+function setCat(c) { activeCat = c; renderTabs(); renderMenu(); }
+
+function renderMenu() {
+  const items = menu.filter(m => activeCat === 'All' || m.category === activeCat);
+  document.getElementById('grid').innerHTML = items.map(m => `
+    <div class="card ${m.available ? '' : 'soldout'}">
+      <div class="cat">${m.category}</div>
+      <h3>${m.name}</h3>
+      ${m.available ? '' : '<div class="tag">SOLD OUT</div>'}
+      <div class="row">
+        <div class="price">${CONFIG.CURRENCY}${m.price}</div>
+        ${m.available ? `<div class="qty">
+          <button onclick="changeQty(${m.id},-1)">−</button>
+          <span>${cart[m.id] || 0}</span>
+          <button onclick="changeQty(${m.id},1)">+</button>
+        </div>` : ''}
+      </div>
+    </div>`).join('');
+  updateCart();
+}
+
+function changeQty(id, delta) {
+  cart[id] = Math.max(0, (cart[id] || 0) + delta);
+  if (!cart[id]) delete cart[id];
+  renderMenu();
+}
+
+function cartItems() {
+  return Object.keys(cart).map(id => {
+    const m = menu.find(x => x.id == id);
+    return { id: m.id, name: m.name, price: m.price, qty: cart[id] };
+  });
+}
+function cartTotal() { return cartItems().reduce((s, i) => s + i.price * i.qty, 0); }
+
+function updateCart() {
+  const n = cartItems().reduce((s, i) => s + i.qty, 0);
+  document.getElementById('cartCount').textContent = n + (n === 1 ? ' item' : ' items');
+  document.getElementById('cartTotal').textContent = CONFIG.CURRENCY + cartTotal();
+}
+
+const modal = document.getElementById('modal');
+document.getElementById('orderBtn').onclick = () => {
+  if (!cartItems().length) { alert('Pehle kuch select karo 🍽️'); return; }
+  document.getElementById('summary').innerHTML =
+    cartItems().map(i => `${i.name} × ${i.qty} — ${CONFIG.CURRENCY}${i.price * i.qty}`).join('<br>') +
+    `<br><strong>Total: ${CONFIG.CURRENCY}${cartTotal()}</strong>`;
+  modal.classList.add('open');
+};
+document.getElementById('cancelBtn').onclick = () => modal.classList.remove('open');
+
+document.getElementById('confirmBtn').onclick = async () => {
+  const phone = document.getElementById('phone').value.trim();
+  if (phone.length < 10) { alert('Sahi phone number daalo 📞'); return; }
+  const payload = { action: 'order', table, phone, items: cartItems(), total: cartTotal() };
+  if (CONFIG.GOOGLE_SCRIPT_URL) {
+    await fetch(CONFIG.GOOGLE_SCRIPT_URL, {
+      method: 'POST', mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify(payload)
+    });
+  }
+  cart = {}; renderMenu(); modal.classList.remove('open');
+  const t = document.getElementById('toast');
+  t.style.display = 'block'; setTimeout(() => t.style.display = 'none', 3500);
+};
+
+// Counter / End-of-Day mode: ?counter=1
+if (params.get('counter')) {
+  window.addEventListener('load', async () => {
+    if (!CONFIG.COUNTER_PIN) { alert('Counter PIN set nahi hai. config.js mein pehle apna PIN set karo 🔒'); return; }
+    const pin = prompt('Counter PIN daalo 🔒');
+    if (pin !== CONFIG.COUNTER_PIN) { alert('Galat PIN ❌'); return; }
+    if (CONFIG.GOOGLE_SCRIPT_URL) {
+      await fetch(CONFIG.GOOGLE_SCRIPT_URL, {
+        method: 'POST', mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify({ action: 'eod' })
+      });
+      alert('End-of-Day report Telegram par bhej diya 📦');
+    } else alert('Demo mode hai, pehle Google Script URL set karo.');
+  });
+}
+
+loadMenu();
+</script>
+</body>
+</html>
