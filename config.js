@@ -1,20 +1,20 @@
 // ============================================================
 // MONK QR MENU — Restaurant Configuration
-// Sirf ye file edit karo, baaki sab automatic hai.
+// Edit only this file, everything else is automatic.
 // ============================================================
 const CONFIG = {
   RESTAURANT_NAME: "MONK QR MENU",
   TAGLINE: "Scan • Order • Enjoy",
   CURRENCY: "₹",
 
-  // Google Apps Script Web App URL (khali = Demo Mode)
+  // Google Apps Script Web App URL (empty = Demo Mode)
   GOOGLE_SCRIPT_URL: "",
 
-  // Counter PIN: khali rakha hai taaki koi default PIN na ho.
-  // Counter/EOD feature use karne se pehle apna strong PIN yahan set karo.
+  // Counter PIN: left blank so there is no default PIN.
+  // Set your own strong PIN here before using the Counter/EOD feature.
   COUNTER_PIN: "",
 
-  // Demo menu (jab GOOGLE_SCRIPT_URL khali ho)
+  // Demo menu (when GOOGLE_SCRIPT_URL is empty)
   DEMO_MENU: [
     { id: 1, name: "Classic Cheese Burger", category: "Mains", price: 150, available: true },
     { id: 2, name: "Margherita Pizza", category: "Mains", price: 250, available: true },

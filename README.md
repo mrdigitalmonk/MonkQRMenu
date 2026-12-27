@@ -4,8 +4,8 @@
 
 ### 🍽️ Free QR Restaurant Ordering — Google Sheets + Telegram
 
-**Customer table ka QR scan kare, menu dekhe, order kare — order seedha counter par Telegram mein.**
-**Price aur availability Google Sheet se live badlo. Koi server nahi, koi monthly cost nahi.**
+**Customers scan the table QR, browse the menu and place an order — it lands straight on Telegram at the counter.**
+**Edit prices and availability live from a Google Sheet. No server, no monthly cost.**
 
 <img src="assets/badges.svg" width="100%" alt="Zero cost, no server, Google Sheets, Telegram orders, MIT license">
 
@@ -21,7 +21,7 @@
 
 | 📱 Customer Side | 🧾 Counter Side | 📊 Owner Side |
 | :---: | :---: | :---: |
-| Table QR scan | Telegram par order | Sheet se price edit |
+| Table QR scan | Order on Telegram | Edit prices in the Sheet |
 | Category tabs | Table number + phone | Item ON/OFF (YES/NO) |
 | One-tap cart | Item-wise quantity | End-of-Day sale report |
 
@@ -29,38 +29,38 @@
 
 <img src="assets/features.svg" width="100%" alt="Features">
 
-- 📷 **Table-Specific QR Codes** — har table ka apna link: `?table=1`, `?table=2`, `?table=3`…
-- 📊 **Live Menu from Google Sheets** — price badlo ya item `NO` karo, menu turant update
-- ✈️ **Instant Telegram Orders** — order counter ke Telegram group mein table number aur phone ke saath
+- 📷 **Table-Specific QR Codes** — a separate link for every table: `?table=1`, `?table=2`, `?table=3`…
+- 📊 **Live Menu from Google Sheets** — change a price or mark an item `NO`, the menu updates instantly
+- ✈️ **Instant Telegram Orders** — orders reach the counter Telegram group with table number and phone
 - 🛒 **Premium Dark Menu** — category tabs, one-tap quantity, sticky cart bar, mobile-first design
-- 📞 **Phone Number Capture** — order confirm karne se pehle customer ka number
-- 📦 **End-of-Day Report** — ek click mein din bhar ki sale aur item-wise quantity Telegram par
-- 🔒 **Safe by Design** — bot token sirf tumhari private Sheet script mein, public code mein kabhi nahi
-- 🛡️ **No Default PIN** — counter PIN khali rakha hai, apna strong PIN khud set karo
-- 💰 **100% Zero Cost** — GitHub Pages + Google Sheets + Telegram, teeno free
-- 🎨 **Easy Branding** — restaurant ka naam, tagline aur currency sirf `config.js` se badlo
+- 📞 **Phone Number Capture** — the customer's number is taken before the order is confirmed
+- 📦 **End-of-Day Report** — the full day's sales and item-wise quantities on Telegram in one click
+- 🔒 **Safe by Design** — the bot token lives only in your private Sheet script, never in public code
+- 🛡️ **No Default PIN** — the counter PIN is left blank, set your own strong PIN
+- 💰 **100% Zero Cost** — GitHub Pages + Google Sheets + Telegram, all free
+- 🎨 **Easy Branding** — change the restaurant name, tagline and currency from `config.js` only
 
 ---
 
 <img src="assets/how.svg" width="100%" alt="How it works">
 
-| Step | Kya hota hai |
+| Step | What happens |
 | :---: | :--- |
-| 1️⃣ | Customer table par laga QR code scan karta hai |
-| 2️⃣ | Us table ka menu khulta hai, prices Sheet se live aate hain |
-| 3️⃣ | Customer items select karke phone number ke saath order karta hai |
-| 4️⃣ | Order counter ke Telegram group mein turant pahunchta hai |
-| 5️⃣ | Raat ko counter ek click mein End-of-Day sale report le leta hai |
+| 1️⃣ | The customer scans the QR code placed on the table |
+| 2️⃣ | That table's menu opens, with prices loaded live from the Sheet |
+| 3️⃣ | The customer picks items and orders with their phone number |
+| 4️⃣ | The order reaches the counter Telegram group instantly |
+| 5️⃣ | At night, the counter pulls the End-of-Day sale report in one click |
 
 ---
 
 <img src="assets/setup.svg" width="100%" alt="Setup">
 
-### 📋 Step 1 — Google Sheet banao
+### 📋 Step 1 — Create the Google Sheet
 
-1. [sheets.google.com](https://sheets.google.com) par nayi spreadsheet banao
-2. Neeche do tabs banao, exact naam: **`Menu`** aur **`Orders`**
-3. `Menu` tab ki pehli row mein ye columns likho, dusri row se apna menu bharo:
+1. Create a new spreadsheet at [sheets.google.com](https://sheets.google.com)
+2. Add two tabs at the bottom with these exact names: **`Menu`** and **`Orders`**
+3. Put these columns in the first row of the `Menu` tab, then fill in your menu from the second row:
 
 | ID | Item Name | Category | Rate | Available |
 | :---: | :--- | :--- | :---: | :---: |
@@ -69,30 +69,30 @@
 | 3 | Cold Coffee | Drinks | 110 | YES |
 | 4 | Fresh Lime Soda | Drinks | 60 | NO |
 
-> 💡 Item khatm ho jaye to `Available` mein `NO` likh do — menu mein **SOLD OUT** dikhega.
+> 💡 When an item runs out, write `NO` in `Available` — the menu will show **SOLD OUT**.
 
-### 🤖 Step 2 — Telegram bot banao
+### 🤖 Step 2 — Create the Telegram bot
 
-1. Telegram par **@BotFather** ko `/newbot` bhejo aur bot banao
-2. BotFather jo **Bot Token** de, use copy kar lo
-3. Counter ke liye ek Telegram group banao, bot ko usme add karo
-4. Group mein ek test message bhejo, phir browser mein ye kholo:
+1. Send `/newbot` to **@BotFather** on Telegram and create your bot
+2. Copy the **Bot Token** BotFather gives you
+3. Create a Telegram group for the counter and add the bot to it
+4. Send a test message in the group, then open this in your browser:
    `https://api.telegram.org/bot<YOUR_BOT_TOKEN>/getUpdates`
-5. Wahan se group ki **`chat.id`** copy karo (`-` sign ke saath)
+5. Copy the group's **`chat.id`** from there (including the `-` sign)
 
-### 🔗 Step 3 — Sheet ko Telegram se jodo
+### 🔗 Step 3 — Connect the Sheet to Telegram
 
-1. Sheet mein **Extensions → Apps Script** kholo
-2. Is repo ki **`google-apps-script.js`** file ka poora code wahan paste karo
-3. Upar `YOUR_BOT_TOKEN_HERE` aur `YOUR_CHAT_ID_HERE` apni values se badlo
-4. **Deploy → New deployment → Web app** select karo
+1. Open **Extensions → Apps Script** in the Sheet
+2. Paste the full code from this repo's **`google-apps-script.js`** file there
+3. Replace `YOUR_BOT_TOKEN_HERE` and `YOUR_CHAT_ID_HERE` at the top with your values
+4. Select **Deploy → New deployment → Web app**
    - **Execute as:** `Me`
    - **Who has access:** `Anyone`
-5. **Deploy** karke **Web App URL** copy kar lo
+5. Click **Deploy** and copy the **Web App URL**
 
-### ⚙️ Step 4 — `config.js` set karo
+### ⚙️ Step 4 — Set up `config.js`
 
-Is repo ki `config.js` file kholo aur apni details bharo:
+Open this repo's `config.js` file and fill in your details:
 
 ```javascript
 const CONFIG = {
@@ -100,76 +100,76 @@ const CONFIG = {
   TAGLINE: "Scan • Order • Enjoy",
   CURRENCY: "₹",
   GOOGLE_SCRIPT_URL: "PASTE_YOUR_WEB_APP_URL_HERE",
-  COUNTER_PIN: "APNA_STRONG_PIN_YAHAN"
+  COUNTER_PIN: "YOUR_STRONG_PIN_HERE"
 };
 ```
 
-> 🔒 **Counter PIN zaroor badlo.** Default PIN rakha hi nahi gaya hai — jab tak tum apna PIN set nahi karoge, counter/EOD feature band rahega. Yahi safe tareeka hai.
+> 🔒 **Always set your own counter PIN.** No default PIN is included — until you set your PIN, the counter/EOD feature stays disabled. That is the safe way.
 
-### 🚀 Step 5 — Live karo (GitHub Pages)
+### 🚀 Step 5 — Go live (GitHub Pages)
 
-1. Is repo ko apne GitHub account mein rakho
-2. **Settings → Pages** mein branch `main` select karke **Save** karo
-3. Tumhara menu link ready: `https://YOUR-USERNAME.github.io/MonkQRMenu/`
+1. Keep this repo in your GitHub account
+2. In **Settings → Pages**, select the `main` branch and click **Save**
+3. Your menu link is ready: `https://YOUR-USERNAME.github.io/MonkQRMenu/`
 
-### 🖨️ Step 6 — Table QR codes banao
+### 🖨️ Step 6 — Make the table QR codes
 
-Har table ke liye alag QR banao, kisi bhi free QR generator se:
+Create a separate QR for every table with any free QR generator:
 
-| Table | QR mein ye link daalo |
+| Table | Put this link in the QR |
 | :---: | :--- |
 | 🪑 Table 1 | `https://YOUR-USERNAME.github.io/MonkQRMenu/?table=1` |
 | 🪑 Table 2 | `https://YOUR-USERNAME.github.io/MonkQRMenu/?table=2` |
 | 🪑 Table 3 | `https://YOUR-USERNAME.github.io/MonkQRMenu/?table=3` |
 
-QR print karke har table par laga do. Bas, system live hai. 🎉
+Print the QR codes and place one on every table. That is it, the system is live. 🎉
 
 ### 📦 Counter / End-of-Day report
 
-Din ke end mein ye link kholo aur apna PIN daalo:
+At the end of the day, open this link and enter your PIN:
 
 `https://YOUR-USERNAME.github.io/MonkQRMenu/?counter=1`
 
-Poore din ke orders, total sale aur item-wise quantity Telegram par aa jayegi.
+The full day's orders, total sales and item-wise quantities will arrive on Telegram.
 
 ---
 
 <img src="assets/security.svg" width="100%" alt="Security">
 
-- 🔑 **Bot token public code mein nahi hai** — wo sirf tumhari private Google Sheet script mein rehta hai
-- 🛡️ **Koi default PIN nahi** — counter feature tabhi chalega jab tum apna PIN set karoge
-- 🚫 **Koi secret commit mat karo** — token, chat ID ya PIN kabhi public repo mein mat daalo
-- 📱 **Customer data** sirf tumhari Sheet ke `Orders` tab mein save hota hai
+- 🔑 **The bot token is not in public code** — it stays only in your private Google Sheet script
+- 🛡️ **No default PIN** — the counter feature works only after you set your own PIN
+- 🚫 **Never commit secrets** — never put a token, chat ID or PIN in a public repo
+- 📱 **Customer data** is saved only in the `Orders` tab of your Sheet
 
 ---
 
 ## ❓ Common Questions
 
 <details>
-<summary><b>💰 Kya ye sach mein free hai?</b></summary>
+<summary><b>💰 Is it really free?</b></summary>
 
-Haan. GitHub Pages, Google Sheets aur Telegram — teeno free hain. Koi server rent nahi, koi monthly bill nahi.
-
-</details>
-
-<details>
-<summary><b>📊 Price change karne par menu kab update hoga?</b></summary>
-
-Sheet mein price badalte hi. Customer jab menu kholega, use naya price dikhega. Code chhune ki zaroorat nahi.
+Yes. GitHub Pages, Google Sheets and Telegram are all free. No server rent, no monthly bill.
 
 </details>
 
 <details>
-<summary><b>🍽️ Item khatm ho jaye to?</b></summary>
+<summary><b>📊 When does the menu update after a price change?</b></summary>
 
-Sheet mein us item ke `Available` column mein `NO` likh do. Menu mein wo item **SOLD OUT** dikhega.
+As soon as you change the price in the Sheet. When a customer opens the menu, they see the new price. No need to touch the code.
 
 </details>
 
 <details>
-<summary><b>🧪 Bina setup ke try kar sakte hain?</b></summary>
+<summary><b>🍽️ What if an item runs out?</b></summary>
 
-Haan. `GOOGLE_SCRIPT_URL` khali rakho to demo menu chalega. Order demo mode mein kahin nahi jayega.
+Write `NO` in that item's `Available` column in the Sheet. The menu will show that item as **SOLD OUT**.
+
+</details>
+
+<details>
+<summary><b>🧪 Can I try it without setup?</b></summary>
+
+Yes. Leave `GOOGLE_SCRIPT_URL` empty and the demo menu will run. Orders in demo mode go nowhere.
 
 </details>
 
@@ -177,12 +177,12 @@ Haan. `GOOGLE_SCRIPT_URL` khali rakho to demo menu chalega. Order demo mode mein
 
 ## 🗂️ Project Structure
 
-| File | Kaam |
+| File | Purpose |
 | :--- | :--- |
 | `index.html` | Premium QR menu page — tabs, cart, order |
-| `config.js` | Restaurant naam, Sheet URL, counter PIN |
-| `google-apps-script.js` | Sheet + Telegram bridge (Apps Script mein paste karo) |
-| `assets/` | README ke animated SVG graphics |
+| `config.js` | Restaurant name, Sheet URL, counter PIN |
+| `google-apps-script.js` | Sheet + Telegram bridge (paste into Apps Script) |
+| `assets/` | Animated SVG graphics for the README |
 | `LICENSE` | MIT License |
 
 ---
@@ -193,6 +193,6 @@ Haan. `GOOGLE_SCRIPT_URL` khali rakho to demo menu chalega. Order demo mode mein
 
 **MONK QR MENU** • By RiTik Jha • Digital Monk
 
-⭐ Pasand aaye to repo ko star kar do — cafe owners ke liye zero-cost system hai.
+⭐ If you like it, star the repo — a zero-cost system for cafe owners.
 
 </div>

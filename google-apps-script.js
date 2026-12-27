@@ -1,7 +1,7 @@
 // ============================================================
 // MONK QR MENU — Google Apps Script (Sheet + Telegram bridge)
-// Sheet ke Extensions > Apps Script mein ye code paste karo.
-// Bot token sirf yahin rehta hai, public code mein kabhi nahi.
+// Paste this code in the Sheet under Extensions > Apps Script.
+// The bot token stays only here, never in public code.
 // ============================================================
 const BOT_TOKEN = "YOUR_BOT_TOKEN_HERE";
 const CHAT_ID = "YOUR_CHAT_ID_HERE";

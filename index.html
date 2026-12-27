@@ -136,7 +136,7 @@ function updateCart() {
 
 const modal = document.getElementById('modal');
 document.getElementById('orderBtn').onclick = () => {
-  if (!cartItems().length) { alert('Pehle kuch select karo 🍽️'); return; }
+  if (!cartItems().length) { alert('Please select something first 🍽️'); return; }
   document.getElementById('summary').innerHTML =
     cartItems().map(i => `${i.name} × ${i.qty} — ${CONFIG.CURRENCY}${i.price * i.qty}`).join('<br>') +
     `<br><strong>Total: ${CONFIG.CURRENCY}${cartTotal()}</strong>`;
@@ -146,7 +146,7 @@ document.getElementById('cancelBtn').onclick = () => modal.classList.remove('ope
 
 document.getElementById('confirmBtn').onclick = async () => {
   const phone = document.getElementById('phone').value.trim();
-  if (phone.length < 10) { alert('Sahi phone number daalo 📞'); return; }
+  if (phone.length < 10) { alert('Enter a valid phone number 📞'); return; }
   const payload = { action: 'order', table, phone, items: cartItems(), total: cartTotal() };
   if (CONFIG.GOOGLE_SCRIPT_URL) {
     await fetch(CONFIG.GOOGLE_SCRIPT_URL, {
@@ -163,17 +163,17 @@ document.getElementById('confirmBtn').onclick = async () => {
 // Counter / End-of-Day mode: ?counter=1
 if (params.get('counter')) {
   window.addEventListener('load', async () => {
-    if (!CONFIG.COUNTER_PIN) { alert('Counter PIN set nahi hai. config.js mein pehle apna PIN set karo 🔒'); return; }
-    const pin = prompt('Counter PIN daalo 🔒');
-    if (pin !== CONFIG.COUNTER_PIN) { alert('Galat PIN ❌'); return; }
+    if (!CONFIG.COUNTER_PIN) { alert('Counter PIN is not set. Set your PIN in config.js first 🔒'); return; }
+    const pin = prompt('Enter Counter PIN 🔒');
+    if (pin !== CONFIG.COUNTER_PIN) { alert('Wrong PIN ❌'); return; }
     if (CONFIG.GOOGLE_SCRIPT_URL) {
       await fetch(CONFIG.GOOGLE_SCRIPT_URL, {
         method: 'POST', mode: 'no-cors',
         headers: { 'Content-Type': 'text/plain' },
         body: JSON.stringify({ action: 'eod' })
       });
-      alert('End-of-Day report Telegram par bhej diya 📦');
-    } else alert('Demo mode hai, pehle Google Script URL set karo.');
+      alert('End-of-Day report sent to Telegram 📦');
+    } else alert('Demo mode is on. Set the Google Script URL first.');
   });
 }
 
